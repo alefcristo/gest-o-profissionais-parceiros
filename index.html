@@ -6,18 +6,8 @@
     <title>Gestor de Profissionais Parceiros</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
-        /* --- ESTILOS (Mantidos do seu design original) --- */
-        :root {
-            --primary-color: #007bff;
-            --secondary-color: #6c757d;
-            --success-color: #28a745;
-            --danger-color: #dc3545;
-            --light-bg: #f8f9fa;
-            --dark-text: #343a3f;
-            --border-color: #dee2e6;
-            --warning-color: #ffc107;
-            --info-color: #17a2b8;
-        }
+        /* Estilo Básico e Moderno (MANTIDO ORIGINAL) */
+        :root { --primary-color: #007bff; --secondary-color: #6c757d; --success-color: #28a745; --danger-color: #dc3545; --light-bg: #f8f9fa; --dark-text: #343a3f; --border-color: #dee2e6; --warning-color: #ffc107; --info-color: #17a2b8; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: var(--light-bg); color: var(--dark-text); }
         .container { max-width: 1300px; margin: 20px auto; padding: 0 15px; }
         header { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; }
@@ -43,8 +33,7 @@
         .filters label { font-weight: 500; color: var(--dark-text); }
         .main-table-section { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); overflow-x: auto; }
         #profissionaisTable { width: 100%; border-collapse: collapse; text-align: left; }
-        #profissionaisTable th { background-color: var(--primary-color); color: white; padding: 10px; }
-        #profissionaisTable td { padding: 10px; border-bottom: 1px solid #eee; }
+        #profissionaisTable th { background-color: var(--primary-color); color: white; }
         .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 0.8em; font-weight: 600; white-space: nowrap; }
         .badge-sim { background-color: var(--success-color); color: white; }
         .badge-nao { background-color: var(--danger-color); color: white; }
@@ -68,17 +57,19 @@
         .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; }
         .edit-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
         @media (max-width: 768px) { .header-main { flex-direction: column; gap: 10px; } .header-actions { justify-content: center; } .global-stats { flex-direction: column; gap: 10px; } .stat-card { min-width: 100%; } }
-        /* Loading Overlay */
-        #loadingOverlay { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.8); z-index: 2000; text-align: center; padding-top: 20%; }
+        
+        /* ADICIONAL: Overlay de Carregamento (Para você saber que está salvando na nuvem) */
+        #loadingOverlay { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 2000; justify-content: center; align-items: center; flex-direction: column; }
     </style>
 </head>
 <body>
 
     <div id="loadingOverlay">
-        <div style="font-size: 2em; color: var(--primary-color);">
+        <div style="font-size: 3em; color: var(--primary-color); margin-bottom: 20px;">
             <i class="fas fa-spinner fa-spin"></i>
         </div>
-        <h3>Sincronizando com a Planilha... Aguarde.</h3>
+        <h2 style="color: var(--dark-text);">Sincronizando com a Planilha...</h2>
+        <p>Aguarde um momento.</p>
     </div>
 
     <div class="container">
@@ -96,43 +87,20 @@
             </div>
             
             <div class="global-stats">
-                <div class="stat-card">
-                    <i class="fas fa-users"></i> Profissionais Ativos
-                    <strong id="totalProfissionaisGlobal">0</strong>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-concierge-bell"></i> Serviços Realizados
-                    <strong id="totalServicosGlobal">0</strong>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-dollar-sign"></i> Renda Gerada (Recebida)
-                    <strong id="totalRendaGlobal">R$ 0,00</strong>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-map-marked-alt"></i> Bairros Atendidos
-                    <strong id="totalBairrosGlobal">0</strong>
-                </div>
+                <div class="stat-card"><i class="fas fa-users"></i> Profissionais Ativos <strong id="totalProfissionaisGlobal">0</strong></div>
+                <div class="stat-card"><i class="fas fa-concierge-bell"></i> Serviços Realizados <strong id="totalServicosGlobal">0</strong></div>
+                <div class="stat-card"><i class="fas fa-dollar-sign"></i> Renda Gerada (Recebida) <strong id="totalRendaGlobal">R$ 0,00</strong></div>
+                <div class="stat-card"><i class="fas fa-map-marked-alt"></i> Bairros Atendidos <strong id="totalBairrosGlobal">0</strong></div>
             </div>
         </header>
 
         <div class="filters">
             <label for="filterEspecialidade">Especialidade:</label>
-            <select id="filterEspecialidade" onchange="filterTable()">
-                <option value="">Todas</option>
-            </select>
-
+            <select id="filterEspecialidade" onchange="filterTable()"><option value="">Todas</option></select>
             <label for="filterBairro">Bairro:</label>
-            <select id="filterBairro" onchange="filterTable()">
-                <option value="">Todos</option>
-            </select>
-            
+            <select id="filterBairro" onchange="filterTable()"><option value="">Todos</option></select>
             <label for="filterTermo">Termo Assinado:</label>
-            <select id="filterTermo" onchange="filterTable()">
-                <option value="">Todos</option>
-                <option value="sim">Sim</option>
-                <option value="não">Não</option>
-            </select>
-
+            <select id="filterTermo" onchange="filterTable()"><option value="">Todos</option><option value="sim">Sim</option><option value="não">Não</option></select>
             <label for="searchNome">Buscar por Nome:</label>
             <input type="text" id="searchNome" placeholder="Digite o nome..." onkeyup="filterTable()">
         </div>
@@ -151,8 +119,7 @@
                             <th>Ações</th>
                         </tr>
                     </thead>
-                    <tbody id="profissionaisTableBody">
-                        </tbody>
+                    <tbody id="profissionaisTableBody"></tbody>
                 </table>
             </div>
         </div>
@@ -161,38 +128,23 @@
     <div id="detailsModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('detailsModal')">&times;</span>
-            
             <div class="details-header">
                 <h2 id="modalTitleDetails"><i class="fas fa-user-circle"></i> Detalhes do Profissional</h2>
                 <button id="editToggleBtn" class="btn btn-warning" onclick="toggleEditMode()"><i class="fas fa-edit"></i> Modo Edição</button>
             </div>
-            
             <form id="editProfessionalForm">
                 <input type="hidden" id="editProfId" name="id">
                 <h3><i class="fas fa-clipboard-list"></i> Jornada de Início (Gestão)</h3>
-                
-                <div id="detailsGrid" class="details-grid">
-                    </div>
-                
+                <div id="detailsGrid" class="details-grid"></div>
                 <div class="edit-actions">
                     <button type="button" id="deleteProfBtn" class="btn btn-danger" style="display:none;" onclick="deleteProfessional()"><i class="fas fa-trash-alt"></i> Excluir Cadastro</button>
                     <button type="submit" id="saveEditBtn" class="btn btn-success" style="display:none;"><i class="fas fa-save"></i> Salvar Alterações</button>
                 </div>
             </form>
-            
             <h3><i class="fas fa-history"></i> Histórico de Serviços (Jornada de Meio)</h3>
             <table class="service-history-table">
-                <thead>
-                    <tr>
-                        <th>Data Serviço</th>
-                        <th>Data Pagamento</th>
-                        <th>Valor Bruto (R$)</th>
-                        <th>Valor Recebido (R$)</th>
-                    </tr>
-                </thead>
-                <tbody id="serviceHistoryBody">
-                    <tr><td colspan="4">Nenhum serviço registrado.</td></tr>
-                </tbody>
+                <thead><tr><th>Data Serviço</th><th>Data Pagamento</th><th>Valor Bruto (R$)</th><th>Valor Recebido (R$)</th></tr></thead>
+                <tbody id="serviceHistoryBody"><tr><td colspan="4">Nenhum serviço registrado.</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -201,22 +153,14 @@
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('registerProfessionalModal')">&times;</span>
             <h2><i class="fas fa-user-plus"></i> Cadastro de Novo Profissional</h2>
-            
             <form id="newProfessionalForm">
                 <div class="form-group"><label for="newNome">Nome:</label><input type="text" id="newNome" name="nome" required></div>
                 <div class="form-group"><label for="newEspecialidade">Especialidade:</label><input type="text" id="newEspecialidade" name="especialidade" required></div>
                 <div class="form-group"><label for="newBairro">Bairro:</label><input type="text" id="newBairro" name="bairro" required></div>
                 <div class="form-group"><label for="newWhatsApp">WhatsApp:</label><input type="text" id="newWhatsApp" name="whatsapp" required></div>
                 <div class="form-group"><label for="newChavePix">Chave PIX:</label><input type="text" id="newChavePix" name="chavePix" required></div>
-                <div class="form-group">
-                    <label for="newAssinaturaTermo">Assinatura do Termo:</label>
-                    <select id="newAssinaturaTermo" name="assinaturaTermo"><option value="não">Não</option><option value="sim">Sim</option></select>
-                </div>
-                <div class="form-group">
-                    <label for="newVerificacaoAntecedente">Verificação de Antecedente Criminal:</label>
-                    <select id="newVerificacaoAntecedente" name="verificacaoAntecedente"><option value="não">Não</option><option value="sim">Sim</option></select>
-                </div>
-
+                <div class="form-group"><label for="newAssinaturaTermo">Assinatura do Termo:</label><select id="newAssinaturaTermo" name="assinaturaTermo"><option value="não">Não</option><option value="sim">Sim</option></select></div>
+                <div class="form-group"><label for="newVerificacaoAntecedente">Verificação de Antecedente Criminal:</label><select id="newVerificacaoAntecedente" name="verificacaoAntecedente"><option value="não">Não</option><option value="sim">Sim</option></select></div>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-address-card"></i> Cadastrar Profissional</button>
             </form>
         </div>
@@ -226,109 +170,79 @@
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('registerServiceModal')">&times;</span>
             <h2><i class="fas fa-plus-square"></i> Registrar Novo Serviço</h2>
-            
             <form id="newServiceForm">
-                <div class="form-group">
-                    <label for="serviceProfissional">Selecionar Profissional:</label>
-                    <select id="serviceProfissional" name="id" required>
-                        <option value="">Selecione...</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="serviceDate">Dia do Serviço:</label>
-                    <input type="date" id="serviceDate" name="dataServico" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="serviceReceivedValue">Valor do Serviço (Recebido pelo Parceiro):</label>
-                    <input type="number" id="serviceReceivedValue" name="valorRecebido" step="0.01" required min="0">
-                </div>
-
-                <div class="form-group">
-                    <label for="paymentDate">Dia do Pagamento:</label>
-                    <input type="date" id="paymentDate" name="dataPagamento" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="serviceGrossValue">Valor Bruto do Serviço (Opcional):</label>
-                    <input type="number" id="serviceGrossValue" name="valorBruto" step="0.01" min="0">
-                </div>
-
+                <div class="form-group"><label for="serviceProfissional">Selecionar Profissional:</label><select id="serviceProfissional" name="id" required><option value="">Selecione...</option></select></div>
+                <div class="form-group"><label for="serviceDate">Dia do Serviço (Obrigatório):</label><input type="date" id="serviceDate" name="dataServico" required></div>
+                <div class="form-group"><label for="serviceReceivedValue">Valor do Serviço (Obrigatório) <small>(Valor recebido pelo Parceiro)</small>:</label><input type="number" id="serviceReceivedValue" name="valorRecebido" step="0.01" required min="0"></div>
+                <div class="form-group"><label for="paymentDate">Dia do Pagamento (Obrigatório):</label><input type="date" id="paymentDate" name="dataPagamento" required></div>
+                <div class="form-group"><label for="serviceGrossValue">Valor Bruto do Serviço <small>(Opcional, para registro interno)</small>:</label><input type="number" id="serviceGrossValue" name="valorBruto" step="0.01" min="0"></div>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Novo Serviço</button>
             </form>
         </div>
     </div>
 
     <script>
-        // --- CONFIGURAÇÃO DE NUVEM ---
-        // URL fornecida por você:
-        const GOOGLE_SHEETS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXntzNFWygXC5VmnPUZOYzEwlHJW6q8vo8SxFOciTkP1ekAgrhEWVRrLPYUsKjb2XH/exec"; 
+        // --- CONFIGURAÇÃO: COLE SUA URL AQUI ---
+        const GOOGLE_SHEETS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySVUfQhj3e_kGtzLkO0or1LS8v04XxYO_vcfS_w6gVA3C5zJzNPC5a3tQJ7okW_3dM/exec";
 
-        // Variável principal de dados
+        // Estado Global
         let dataProfissionais = []; 
         let isEditMode = false;
         let currentProfessionalId = null;
 
-        // --- FUNÇÕES DE SINCRONIZAÇÃO (O CORAÇÃO DO SISTEMA) ---
+        // --- FUNÇÕES DE ARMAZENAMENTO (MODIFICADO PARA NUVEM) ---
 
-        // 1. LEITURA (GET) - Executado ao abrir a página
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
         function carregarDadosDaNuvem() {
-            const tbody = document.getElementById('profissionaisTableBody');
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Buscando dados na planilha...</td></tr>';
-
+            showLoading(true);
             fetch(GOOGLE_SHEETS_SCRIPT_URL)
             .then(response => response.json())
             .then(data => {
-                console.log("Dados recebidos:", data);
                 if (Array.isArray(data)) {
                     dataProfissionais = data;
                 } else {
                     dataProfissionais = []; 
                 }
+                // Atualiza tudo
                 renderTable();
                 fillFilters();
+                renderGlobalStats();
+                showLoading(false);
             })
             .catch(error => {
                 console.error("Erro ao carregar:", error);
-                alert("Erro ao conectar com a planilha. Verifique se o Script Google está ativo.");
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: red;">Erro de conexão. Recarregue a página.</td></tr>';
+                alert("Erro de conexão com a planilha.");
+                showLoading(false);
             });
         }
 
-        // 2. GRAVAÇÃO (POST) - Executado ao Salvar/Editar/Excluir
-        function salvarDadosNaNuvem() {
-            // Mostra loading
-            document.getElementById('loadingOverlay').style.display = 'block';
+        function salvarNaNuvem() {
+            showLoading(true);
             
-            // Prepara os dados. Enviamos o ARRAY COMPLETO para o Google Script
-            // O Script vai apagar a célula antiga e colocar esse array novo.
-            const payload = JSON.stringify(dataProfissionais);
-
+            // Envia o ARRAY INTEIRO de dataProfissionais como JSON
+            // O Apps Script vai salvar isso na aba DB_SISTEMA
             fetch(GOOGLE_SHEETS_SCRIPT_URL, {
                 method: 'POST',
-                mode: 'no-cors', // Necessário para Apps Script Web App simples
-                headers: {
-                    'Content-Type': 'text/plain;charset=utf-8',
-                },
-                body: payload
+                mode: 'no-cors', 
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(dataProfissionais)
             })
-            .then(response => {
-                // Com 'no-cors', não temos resposta JSON legível, assumimos sucesso se não der erro de rede
-                console.log("Envio realizado.");
-                setTimeout(() => {
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                    // Não recarrega a tabela aqui porque já atualizamos a variável localmente antes de chamar essa função
-                }, 1000);
+            .then(() => {
+                console.log("Salvo.");
+                // Espera 1 segundo só para garantir visualmente
+                setTimeout(() => showLoading(false), 1000);
             })
             .catch(error => {
                 console.error("Erro ao salvar:", error);
-                document.getElementById('loadingOverlay').style.display = 'none';
-                alert("Erro ao salvar na nuvem. Verifique sua internet.");
+                alert("Erro ao salvar na nuvem.");
+                showLoading(false);
             });
         }
 
-        // --- LÓGICA DE NEGÓCIO ---
+        // --- LÓGICA DE NEGÓCIO (MANTIDA) ---
 
         function calcularImpacto(profissional) {
             let totalServicos = 0;
@@ -336,10 +250,10 @@
             let primeiroServicoFeito = false;
             let primeiroPagamentoRecebido = false;
 
-            if (profissional.servicos && Array.isArray(profissional.servicos)) {
+            if (profissional.servicos && profissional.servicos.length > 0) {
                 totalServicos = profissional.servicos.length;
                 profissional.servicos.forEach(servico => {
-                    if (servico.valorRecebido > 0) {
+                    if (servico.dataPagamento && servico.valorRecebido > 0) {
                         rendaRecebida += parseFloat(servico.valorRecebido);
                         primeiroPagamentoRecebido = true;
                     }
@@ -347,7 +261,6 @@
                 });
             }
             
-            // Atualiza flags internas
             profissional.realizacao1Servico = primeiroServicoFeito ? "sim" : "não";
             profissional.recebimento1Pagamento = primeiroPagamentoRecebido ? "sim" : "não";
 
@@ -359,19 +272,17 @@
         }
 
         function createStatusBadge(status) {
-            const st = status ? status.toLowerCase() : 'não';
-            const className = st === 'sim' ? 'badge-sim' : 'badge-nao';
-            const icon = st === 'sim' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>';
-            return `<span class="status-badge ${className}">${icon} ${st.toUpperCase()}</span>`;
+            const s = status ? status.toLowerCase() : 'não';
+            const cls = s === 'sim' ? 'badge-sim' : 'badge-nao';
+            const icon = s === 'sim' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>';
+            return `<span class="status-badge ${cls}">${icon} ${s.toUpperCase()}</span>`;
         }
-
-        // --- RENDERIZAÇÃO ---
 
         function renderGlobalStats() {
             let totalServicos = 0;
             let totalRenda = 0;
             const bairros = new Set();
-            
+
             dataProfissionais.forEach(p => {
                 const impacto = calcularImpacto(p);
                 totalServicos += impacto.servicosRealizados;
@@ -385,191 +296,212 @@
             document.getElementById('totalBairrosGlobal').textContent = bairros.size;
         }
 
+        // --- RENDERIZAÇÃO (MANTIDA) ---
+
         function renderTable(data = dataProfissionais) {
             const tbody = document.getElementById('profissionaisTableBody');
             tbody.innerHTML = ''; 
 
+            data.forEach(p => {
+                const impacto = calcularImpacto(p); 
+                const row = tbody.insertRow();
+                row.insertCell().textContent = p.nome;
+                row.insertCell().textContent = p.especialidade;
+                row.insertCell().textContent = impacto.servicosRealizados;
+                row.insertCell().textContent = formatarMoeda(impacto.rendaRecebida);
+                row.insertCell().innerHTML = createStatusBadge(p.assinaturaTermo);
+                row.insertCell().innerHTML = `<button class="btn btn-details" onclick="openDetailsModal(${p.id})"><i class="fas fa-eye"></i> Ver Detalhes</button>`;
+            });
+
             if (data.length === 0) {
-                 const row = tbody.insertRow();
-                 row.innerHTML = '<td colspan="6" style="text-align:center; padding: 20px;">Nenhum dado encontrado.</td>';
-            } else {
-                data.forEach(profissional => {
-                    const impacto = calcularImpacto(profissional); 
-                    const row = tbody.insertRow();
-                    
-                    row.insertCell().textContent = profissional.nome;
-                    row.insertCell().textContent = profissional.especialidade;
-                    row.insertCell().textContent = impacto.servicosRealizados;
-                    row.insertCell().textContent = formatarMoeda(impacto.rendaRecebida);
-                    row.insertCell().innerHTML = createStatusBadge(profissional.assinaturaTermo);
-                    row.insertCell().innerHTML = `<button class="btn btn-details" onclick="openDetailsModal(${profissional.id})"><i class="fas fa-eye"></i> Ver Detalhes</button>`;
-                });
+                 tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">Nenhum profissional encontrado.</td></tr>';
             }
             renderGlobalStats(); 
         }
         
         function fillFilters() {
-            const especialidades = [...new Set(dataProfissionais.map(p => p.especialidade).filter(Boolean))];
-            const bairros = [...new Set(dataProfissionais.map(p => p.bairro).filter(Boolean))];
+            const especialidades = [...new Set(dataProfissionais.map(p => p.especialidade))];
+            const bairros = [...new Set(dataProfissionais.map(p => p.bairro))];
             
-            const updateSelect = (id, list) => {
-                const select = document.getElementById(id);
-                const current = select.value;
-                select.innerHTML = '<option value="">Todos</option>';
-                list.forEach(item => {
-                    select.innerHTML += `<option value="${item}">${item}</option>`;
+            const fill = (id, opts) => {
+                const sel = document.getElementById(id);
+                if(!sel) return;
+                const cur = sel.value;
+                sel.innerHTML = id.startsWith('filter') ? '<option value="">Todos</option>' : '';
+                opts.forEach(o => {
+                    sel.innerHTML += `<option value="${o}">${o}</option>`;
                 });
-                if(list.includes(current)) select.value = current;
+                if(opts.includes(cur)) sel.value = cur;
             };
-            
-            updateSelect('filterEspecialidade', especialidades);
-            updateSelect('filterBairro', bairros);
+            fill('filterEspecialidade', especialidades);
+            fill('filterBairro', bairros);
         }
         
         function filterTable() {
-            const especialidade = document.getElementById('filterEspecialidade').value;
-            const bairro = document.getElementById('filterBairro').value;
-            const termo = document.getElementById('filterTermo').value;
-            const search = document.getElementById('searchNome').value.toLowerCase();
+            const esp = document.getElementById('filterEspecialidade').value;
+            const bar = document.getElementById('filterBairro').value;
+            const trm = document.getElementById('filterTermo').value;
+            const nom = document.getElementById('searchNome').value.toLowerCase();
 
             const filtered = dataProfissionais.filter(p => {
-                return (!especialidade || p.especialidade === especialidade) &&
-                       (!bairro || p.bairro === bairro) &&
-                       (!termo || p.assinaturaTermo === termo) &&
-                       (!search || (p.nome && p.nome.toLowerCase().includes(search)));
+                return (!esp || p.especialidade === esp) &&
+                       (!bar || p.bairro === bar) &&
+                       (!trm || p.assinaturaTermo === trm) &&
+                       (!nom || (p.nome && p.nome.toLowerCase().includes(nom)));
             });
-
             renderTable(filtered);
         }
 
-        // --- MODAIS E AÇÕES ---
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).style.display = 'none';
-            if (modalId === 'detailsModal' && isEditMode) toggleEditMode(false);
+        // --- MODAL E EDIÇÃO (MANTIDO) ---
+        
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            if (id === 'detailsModal' && isEditMode) toggleEditMode(false);
         }
         
+        const YES_NO_OPTIONS = [{ value: 'sim', label: 'Sim' }, { value: 'não', label: 'Não' }];
+
+        function createDetailItem(label, key, value, type = 'text', options = []) {
+            let content;
+            const safeVal = value || '';
+            
+            if (isEditMode) {
+                if (type === 'select') {
+                    content = `<select id="edit_${key}" name="${key}">`;
+                    options.forEach(opt => {
+                        content += `<option value="${opt.value}" ${opt.value === safeVal ? 'selected' : ''}>${opt.label}</option>`;
+                    });
+                    content += '</select>';
+                } else if (type === 'textarea') {
+                    content = `<textarea id="edit_${key}" name="${key}">${safeVal}</textarea>`;
+                } else {
+                    content = `<input type="${type}" id="edit_${key}" name="${key}" value="${safeVal}">`;
+                }
+            } else {
+                if (key === 'observacoes') content = safeVal || 'Nenhuma observação.';
+                else if (['sim','não'].includes(safeVal.toLowerCase())) content = createStatusBadge(safeVal);
+                else content = safeVal;
+            }
+            const cls = isEditMode ? 'details-item editable' : 'details-item';
+            return `<div class="${cls}"><strong>${label}:</strong> ${content}</div>`;
+        }
+
         function openDetailsModal(id) {
             const p = dataProfissionais.find(x => x.id === id);
             if (!p) return;
+
             currentProfessionalId = id;
             document.getElementById('editProfId').value = id;
-            toggleEditMode(false);
-            document.getElementById('modalTitleDetails').textContent = `Detalhes: ${p.nome}`;
-            renderDetailsGrid(p);
-            renderServiceHistory(p);
+            toggleEditMode(false); 
+            document.getElementById('modalTitleDetails').textContent = `Detalhes do Profissional: ${p.nome}`;
+            renderDetailsGrid(p); 
+            renderServiceHistory(p); 
             document.getElementById('detailsModal').style.display = 'block';
         }
 
         function renderDetailsGrid(p) {
-            const createField = (lbl, k, val, type='text', opts=[]) => {
-                let html = '';
-                const v = val || '';
-                if(isEditMode) {
-                    if(type==='select') {
-                        html = `<select name="${k}">` + opts.map(o => `<option value="${o.value}" ${o.value==v?'selected':''}>${o.label}</option>`).join('') + `</select>`;
-                    } else if (type==='textarea') {
-                        html = `<textarea name="${k}">${v}</textarea>`;
-                    } else {
-                        html = `<input type="${type}" name="${k}" value="${v}">`;
-                    }
-                } else {
-                    if(type==='select') html = createStatusBadge(v);
-                    else html = v;
-                }
-                return `<div class="details-item ${isEditMode?'editable':''}"><strong>${lbl}:</strong> ${html}</div>`;
-            };
-            
-            const yesNo = [{value:'sim', label:'Sim'}, {value:'não', label:'Não'}];
-            
-            document.getElementById('detailsGrid').innerHTML = `
-                ${createField('Nome', 'nome', p.nome)}
-                ${createField('Especialidade', 'especialidade', p.especialidade)}
-                ${createField('Bairro', 'bairro', p.bairro)}
-                ${createField('WhatsApp', 'whatsapp', p.whatsapp)}
-                ${createField('Chave PIX', 'chavePix', p.chavePix)}
-                ${createField('Assinou Termo?', 'assinaturaTermo', p.assinaturaTermo, 'select', yesNo)}
-                ${createField('Antecedentes?', 'verificacaoAntecedente', p.verificacaoAntecedente, 'select', yesNo)}
-                ${createField('Recebeu Crachá?', 'entregaCrachaVirtual', p.entregaCrachaVirtual, 'select', yesNo)}
-                ${createField('Recebeu Camiseta?', 'entregaCamiseta', p.entregaCamiseta, 'select', yesNo)}
-                <div style="grid-column:1/-1;">${createField('Observações', 'observacoes', p.observacoes, 'textarea')}</div>
+            const grid = document.getElementById('detailsGrid');
+            grid.innerHTML = `
+                ${createDetailItem('Nome', 'nome', p.nome, 'text')}
+                ${createDetailItem('Especialidade', 'especialidade', p.especialidade, 'text')}
+                ${createDetailItem('Bairro', 'bairro', p.bairro, 'text')}
+                ${createDetailItem('WhatsApp', 'whatsapp', p.whatsapp, 'text')}
+                ${createDetailItem('Chave PIX', 'chavePix', p.chavePix, 'text')}
+                ${createDetailItem('Assinatura do Termo', 'assinaturaTermo', p.assinaturaTermo, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Verificação de Antecedente', 'verificacaoAntecedente', p.verificacaoAntecedente, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Entrega Crachá Virtual', 'entregaCrachaVirtual', p.entregaCrachaVirtual, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Entrega de Camiseta', 'entregaCamiseta', p.entregaCamiseta, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Realização do 1º Serviço', 'realizacao1Servico', p.realizacao1Servico, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Recebimento do 1º Pagamento', 'recebimento1Pagamento', p.recebimento1Pagamento, 'select', YES_NO_OPTIONS)}
+                <div style="grid-column: 1 / -1;">
+                    ${createDetailItem('Observações', 'observacoes', p.observacoes, 'textarea')}
+                </div>
             `;
         }
 
         function renderServiceHistory(p) {
             const tbody = document.getElementById('serviceHistoryBody');
             tbody.innerHTML = '';
-            if(p.servicos && p.servicos.length > 0) {
+            if (p.servicos && p.servicos.length > 0) {
                 [...p.servicos].sort((a,b) => new Date(b.dataServico) - new Date(a.dataServico)).forEach(s => {
                     const row = tbody.insertRow();
-                    row.insertCell().textContent = s.dataServico ? new Date(s.dataServico).toLocaleDateString('pt-BR') : '-';
+                    row.insertCell().textContent = s.dataServico ? new Date(s.dataServico).toLocaleDateString('pt-BR') : 'N/A';
                     row.insertCell().textContent = s.dataPagamento ? new Date(s.dataPagamento).toLocaleDateString('pt-BR') : 'Pendente';
-                    row.insertCell().textContent = formatarMoeda(s.valorBruto);
+                    row.insertCell().textContent = formatarMoeda(s.valorBruto); 
                     row.insertCell().textContent = formatarMoeda(s.valorRecebido);
                 });
             } else {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">Nenhum serviço registrado.</td></tr>';
+                 tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;font-style:italic">Nenhum serviço registrado.</td></tr>';
             }
         }
 
         function toggleEditMode(force) {
             isEditMode = force !== undefined ? !force : !isEditMode;
-            const btn = document.getElementById('editToggleBtn');
-            const saveBtn = document.getElementById('saveEditBtn');
-            const delBtn = document.getElementById('deleteProfBtn');
+            const p = dataProfissionais.find(x => x.id === currentProfessionalId);
             
-            if(isEditMode) {
-                btn.textContent = 'Cancelar'; btn.className = 'btn btn-danger';
-                saveBtn.style.display = 'inline-block'; delBtn.style.display = 'inline-block';
+            const btn = document.getElementById('editToggleBtn');
+            const save = document.getElementById('saveEditBtn');
+            const del = document.getElementById('deleteProfBtn'); 
+            
+            if (isEditMode) {
+                btn.textContent = 'Cancelar Edição'; btn.className = 'btn btn-danger';
+                save.style.display = 'inline-block'; del.style.display = 'inline-block';
             } else {
                 btn.textContent = 'Modo Edição'; btn.className = 'btn btn-warning';
-                saveBtn.style.display = 'none'; delBtn.style.display = 'none';
+                save.style.display = 'none'; del.style.display = 'none';
             }
-            // Re-renderiza o grid com inputs se estiver em modo edição
-            if(currentProfessionalId) openDetailsModal(currentProfessionalId);
+            if(p) renderDetailsGrid(p);
         }
 
-        // --- LISTENERS DE FORMULÁRIOS ---
+        // --- EVENTOS E SALVAMENTO (MODIFICADO PARA NUVEM) ---
 
-        // Editar Profissional
-        document.getElementById('editProfessionalForm').addEventListener('submit', e => {
+        // Edição
+        document.getElementById('editProfessionalForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
             const id = parseInt(fd.get('id'));
-            const idx = dataProfissionais.findIndex(x => x.id === id);
-            
-            if(idx > -1) {
-                // Atualiza campos básicos
-                for(let [k, v] of fd.entries()) {
-                    if(k !== 'id') dataProfissionais[idx][k] = v;
+            const idx = dataProfissionais.findIndex(p => p.id === id);
+
+            if (idx > -1) {
+                for (let [key, value] of fd.entries()) {
+                    if (key !== 'id') dataProfissionais[idx][key] = value;
                 }
-                salvarDadosNaNuvem(); // SYNC
-                toggleEditMode(false);
-                renderTable();
-                alert('Alterações salvas e enviadas para a nuvem!');
+                salvarNaNuvem(); // SYNC
+                alert('Atualizado e sincronizando...');
+                toggleEditMode(false); 
+                renderTable(); fillFilters(); 
             }
         });
-
-        // Excluir Profissional
+        
+        // Exclusão
         function deleteProfessional() {
-            if(confirm("Tem certeza que deseja EXCLUIR este profissional e todo o histórico?")) {
+            if (!currentProfessionalId) return;
+            const p = dataProfissionais.find(x => x.id === currentProfessionalId);
+            if (!p) return;
+
+            if (confirm(`EXCLUIR o cadastro de ${p.nome}? Ação irreversível.`)) {
                 const idx = dataProfissionais.findIndex(x => x.id === currentProfessionalId);
-                if(idx > -1) {
+                if (idx > -1) {
                     dataProfissionais.splice(idx, 1);
-                    salvarDadosNaNuvem(); // SYNC
+                    salvarNaNuvem(); // SYNC
+                    alert('Excluído com sucesso.');
                     closeModal('detailsModal');
-                    renderTable();
-                    alert('Profissional excluído.');
+                    renderTable(); fillFilters(); 
                 }
             }
         }
 
         // Novo Profissional
-        document.getElementById('newProfessionalForm').addEventListener('submit', e => {
+        function openRegisterProfessionalModal() {
+            document.getElementById('newProfessionalForm').reset();
+            document.getElementById('registerProfessionalModal').style.display = 'block';
+        }
+
+        document.getElementById('newProfessionalForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const maxId = dataProfissionais.length ? Math.max(...dataProfissionais.map(x => x.id)) : 0;
-            
+            const maxId = dataProfissionais.length > 0 ? Math.max(...dataProfissionais.map(p => p.id)) : 0;
+
             const novo = {
                 id: maxId + 1,
                 nome: fd.get('nome'),
@@ -579,16 +511,16 @@
                 chavePix: fd.get('chavePix'),
                 assinaturaTermo: fd.get('assinaturaTermo'),
                 verificacaoAntecedente: fd.get('verificacaoAntecedente'),
-                entregaCrachaVirtual: 'não', entregaCamiseta: 'não',
-                observacoes: 'Novo cadastro.',
+                entregaCrachaVirtual: 'não', realizacao1Servico: 'não', entregaCamiseta: 'não', recebimento1Pagamento: 'não',
+                observacoes: 'Novo cadastro. Pendente conclusão da jornada inicial.',
                 servicos: []
             };
-            
+
             dataProfissionais.push(novo);
-            salvarDadosNaNuvem(); // SYNC
+            salvarNaNuvem(); // SYNC
+            alert(`Profissional ${novo.nome} cadastrado!`);
             closeModal('registerProfessionalModal');
-            renderTable();
-            alert('Profissional cadastrado!');
+            renderTable(); fillFilters();
         });
 
         // Novo Serviço
@@ -604,34 +536,32 @@
             document.getElementById('registerServiceModal').style.display = 'block';
         }
 
-        document.getElementById('newServiceForm').addEventListener('submit', e => {
+        document.getElementById('newServiceForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
             const pid = parseInt(fd.get('id'));
             const p = dataProfissionais.find(x => x.id === pid);
-            
-            if(p) {
-                if(!p.servicos) p.servicos = [];
+
+            if (p) {
                 p.servicos.push({
                     dataServico: fd.get('dataServico'),
                     dataPagamento: fd.get('dataPagamento'),
-                    valorRecebido: parseFloat(fd.get('valorRecebido')),
-                    valorBruto: parseFloat(fd.get('valorBruto') || 0)
+                    valorBruto: parseFloat(fd.get('valorBruto')) || 0,
+                    valorRecebido: parseFloat(fd.get('valorRecebido'))
                 });
-                salvarDadosNaNuvem(); // SYNC
-                closeModal('registerServiceModal');
+                calcularImpacto(p); 
+                salvarNaNuvem(); // SYNC
                 renderTable();
-                alert('Serviço registrado!');
+                alert(`Serviço registrado para ${p.nome}!`);
+                closeModal('registerServiceModal');
             }
         });
 
         // INICIALIZAÇÃO
         document.addEventListener('DOMContentLoaded', () => {
             carregarDadosDaNuvem();
-            window.onclick = e => { if(e.target.classList.contains('modal')) closeModal(e.target.id); }
+            window.onclick = function(e) { if (e.target.classList.contains('modal')) closeModal(e.target.id); }
         });
-
     </script>
 </body>
 </html>
-
