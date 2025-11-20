@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Profissionais Parceiros</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* Estilo Básico e Moderno */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a3f;
+            --border-color: #dee2e6;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8; /* Nova cor para stats */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column; /* Alterado para coluna para incluir os stats */
+            gap: 15px;
+        }
+        
+        /* Controles e Título */
+        .header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+            color: var(--primary-color);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* Novo Estilo para Indicadores Globais */
+        .global-stats {
+            display: flex;
+            gap: 20px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background-color: var(--info-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            display: flex;
+            flex-direction: column;
+            min-width: 180px;
+        }
+
+        .stat-card strong {
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #1e7e34;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-text);
+        }
+        
+        .btn-warning:hover {
+            background-color: #d6a100;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #9a0007;
+        }
+
+        .btn-details {
+            background-color: var(--secondary-color);
+            color: white;
+            font-size: 0.8em;
+            padding: 5px 10px;
+        }
+        
+        .btn-details:hover {
+            background-color: #5a6268;
+        }
+
+        /* Filtros (Estilo mantido do anterior) */
+        .filters {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filters select, .filters input {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+        
+        .filters label {
+            font-weight: 500;
+            color: var(--dark-text);
+        }
+
+        /* Tabela Principal (Estilo mantido do anterior) */
+        .main-table-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        #profissionaisTable {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        #profissionaisTable th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Badges de Status na Tabela */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-sim { background-color: var(--success-color); color: white; }
+        .badge-nao { background-color: var(--danger-color); color: white; }
+
+        /* Modal (Janela Flutuante) */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.4); 
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto; 
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 90%; 
+            max-width: 800px;
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: var(--danger-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        /* Modal de Detalhes (Ponto 2 - Edição) */
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .details-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos para campos de visualização/edição */
+        .details-item {
+            padding: 8px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .details-item.editable {
+            border: 1px dashed var(--warning-color);
+            background-color: #fff8e1;
+        }
+
+        .details-item strong {
+            display: block;
+            color: var(--secondary-color);
+            font-size: 0.9em;
+            margin-bottom: 3px;
+        }
+        
+        .details-item input[type="text"], 
+        .details-item select,
+        .details-item textarea {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+
+        .details-item textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        /* Histórico de Serviços (Estilo mantido do anterior) */
+        .service-history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        /* Formulário de Registro (Estilo mantido do anterior) */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* Estilo para a área de botões no modo edição */
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end; /* Alinhar à direita */
+            margin-top: 20px;
+        }
+
+
+        /* Responsividade (Estilo mantido do anterior) */
+        @media (max-width: 768px) {
+            .header-main {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .header-actions {
+                 justify-content: center;
+            }
+            .global-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .stat-card {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-main">
+                <h1><i class="fas fa-handshake"></i> Gestor de Profissionais Parceiros</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openRegisterProfessionalModal()">
+                        <i class="fas fa-user-plus"></i> Cadastrar Novo Profissional
+                    </button>
+                    <button class="btn btn-success" onclick="openRegisterServiceModal()">
+                        <i class="fas fa-plus-circle"></i> Registrar Novo Serviço
+                    </button>
+                </div>
+            </div>
+            
+            <div class="global-stats">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i> Profissionais Ativos
+                    <strong id="totalProfissionaisGlobal">0</strong>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-concierge-bell"></i> Serviços Realizados
+                    <strong id="totalServicosGlobal">0</strong>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-dollar-sign"></i> Renda Gerada (Recebida)
+                    <strong id="totalRendaGlobal">R$ 0,00</strong>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-map-marked-alt"></i> Bairros Atendidos
+                    <strong id="totalBairrosGlobal">0</strong>
+                </div>
+            </div>
+        </header>
+
+        <div class="filters">
+            <label for="filterEspecialidade">Especialidade:</label>
+            <select id="filterEspecialidade" onchange="filterTable()">
+                <option value="">Todas</option>
+            </select>
+
+            <label for="filterBairro">Bairro:</label>
+            <select id="filterBairro" onchange="filterTable()">
+                <option value="">Todos</option>
+            </select>
+            
+            <label for="filterTermo">Termo Assinado:</label>
+            <select id="filterTermo" onchange="filterTable()">
+                <option value="">Todos</option>
+                <option value="sim">Sim</option>
+                <option value="não">Não</option>
+            </select>
+
+            <label for="searchNome">Buscar por Nome:</label>
+            <input type="text" id="searchNome" placeholder="Digite o nome..." onkeyup="filterTable()">
+        </div>
+
+        <div class="main-table-section">
+            <h2><i class="fas fa-list-alt"></i> Lista de Profissionais (Visão Geral)</h2>
+            <div id="tableContainer">
+                <table id="profissionaisTable">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Especialidade</th>
+                            <th>Serviços Realizados</th>
+                            <th>Renda Recebida (R$)</th>
+                            <th>Status (Termo)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profissionaisTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('detailsModal')">&times;</span>
+            
+            <div class="details-header">
+                <h2 id="modalTitleDetails"><i class="fas fa-user-circle"></i> Detalhes do Profissional</h2>
+                <button id="editToggleBtn" class="btn btn-warning" onclick="toggleEditMode()"><i class="fas fa-edit"></i> Modo Edição</button>
+            </div>
+            
+            <form id="editProfessionalForm">
+                <input type="hidden" id="editProfId" name="id">
+                <h3><i class="fas fa-clipboard-list"></i> Jornada de Início (Gestão)</h3>
+                
+                <div id="detailsGrid" class="details-grid">
+                    </div>
+                
+                <div class="edit-actions">
+                    <button type="button" id="deleteProfBtn" class="btn btn-danger" style="display:none;" onclick="deleteProfessional()"><i class="fas fa-trash-alt"></i> Excluir Cadastro</button>
+                    <button type="submit" id="saveEditBtn" class="btn btn-success" style="display:none;"><i class="fas fa-save"></i> Salvar Alterações</button>
+                </div>
+            </form>
+            
+            <h3><i class="fas fa-history"></i> Histórico de Serviços (Jornada de Meio)</h3>
+            <table class="service-history-table">
+                <thead>
+                    <tr>
+                        <th>Data Serviço</th>
+                        <th>Data Pagamento</th>
+                        <th>Valor Bruto (R$)</th>
+                        <th>Valor Recebido (R$)</th>
+                    </tr>
+                </thead>
+                <tbody id="serviceHistoryBody">
+                    <tr><td colspan="4">Nenhum serviço registrado.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="registerProfessionalModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('registerProfessionalModal')">&times;</span>
+            <h2><i class="fas fa-user-plus"></i> Cadastro de Novo Profissional</h2>
+            
+            <form id="newProfessionalForm">
+                <div class="form-group"><label for="newNome">Nome:</label><input type="text" id="newNome" name="nome" required></div>
+                <div class="form-group"><label for="newEspecialidade">Especialidade:</label><input type="text" id="newEspecialidade" name="especialidade" required></div>
+                <div class="form-group"><label for="newBairro">Bairro:</label><input type="text" id="newBairro" name="bairro" required></div>
+                <div class="form-group"><label for="newWhatsApp">WhatsApp:</label><input type="text" id="newWhatsApp" name="whatsapp" required></div>
+                <div class="form-group"><label for="newChavePix">Chave PIX:</label><input type="text" id="newChavePix" name="chavePix" required></div>
+                <div class="form-group">
+                    <label for="newAssinaturaTermo">Assinatura do Termo:</label>
+                    <select id="newAssinaturaTermo" name="assinaturaTermo"><option value="não">Não</option><option value="sim">Sim</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="newVerificacaoAntecedente">Verificação de Antecedente Criminal:</label>
+                    <select id="newVerificacaoAntecedente" name="verificacaoAntecedente"><option value="não">Não</option><option value="sim">Sim</option></select>
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fas fa-address-card"></i> Cadastrar Profissional</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerServiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('registerServiceModal')">&times;</span>
+            <h2><i class="fas fa-plus-square"></i> Registrar Novo Serviço</h2>
+            
+            <form id="newServiceForm">
+                <div class="form-group">
+                    <label for="serviceProfissional">Selecionar Profissional:</label>
+                    <select id="serviceProfissional" name="id" required>
+                        <option value="">Selecione...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceDate">Dia do Serviço (Obrigatório):</label>
+                    <input type="date" id="serviceDate" name="dataServico" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="serviceReceivedValue">Valor do Serviço (Obrigatório) <small>(Valor recebido pelo Parceiro)</small>:</label>
+                    <input type="number" id="serviceReceivedValue" name="valorRecebido" step="0.01" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentDate">Dia do Pagamento (Obrigatório):</label>
+                    <input type="date" id="paymentDate" name="dataPagamento" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="serviceGrossValue">Valor Bruto do Serviço <small>(Opcional, para registro interno)</small>:</label>
+                    <input type="number" id="serviceGrossValue" name="valorBruto" step="0.01" min="0">
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Novo Serviço</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Chave de armazenamento local
+        const STORAGE_KEY = 'parceirosData';
+
+        // --- NOVO: URL do Google Apps Script ---
+        const GOOGLE_SHEETS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySVUfQhj3e_kGtzLkO0or1LS8v04XxYO_vcfS_w6gVA3C5zJzNPC5a3tQJ7okW_3dM/exec"; 
+
+        // Estrutura de Dados Inicial de fallback
+        const INITIAL_DATA = [
+            { id: 1, nome: "Ana Silva", especialidade: "Limpeza de Piscina", bairro: "Centro", whatsapp: "5511987654321", chavePix: "ana.silva@email.com", assinaturaTermo: "sim", verificacaoAntecedente: "sim", entregaCrachaVirtual: "sim", realizacao1Servico: "sim", entregaCamiseta: "sim", recebimento1Pagamento: "sim", observacoes: "Profissional proativa e bem avaliada. Entregou todos os documentos.", servicos: [
+                { dataServico: "2024-10-01", dataPagamento: "2024-10-05", valorBruto: 150.00, valorRecebido: 120.00 },
+                { dataServico: "2024-10-15", dataPagamento: "2024-10-18", valorBruto: 200.00, valorRecebido: 160.00 }
+            ]},
+            { id: 2, nome: "Bruno Santos", especialidade: "Faxina Residencial", bairro: "Vila Mariana", whatsapp: "5511912345678", chavePix: "123.456.789-00", assinaturaTermo: "sim", verificacaoAntecedente: "não", entregaCrachaVirtual: "sim", realizacao1Servico: "não", entregaCamiseta: "não", recebimento1Pagamento: "não", observacoes: "Pendente verificação de antecedentes. Aguardando primeiro serviço.", servicos: []},
+            { id: 3, nome: "Carla Oliveira", especialidade: "Limpeza de Terreno", bairro: "Ipiranga", whatsapp: "5511999998888", chavePix: "98765432101", assinaturaTermo: "não", verificacaoAntecedente: "sim", entregaCrachaVirtual: "não", realizacao1Servico: "sim", entregaCamiseta: "sim", recebimento1Pagamento: "não", observacoes: "Serviço realizado. Cobrança de pagamento em andamento. Termo pendente de assinatura digital.", servicos: [
+                { dataServico: "2024-10-25", dataPagamento: null, valorBruto: 450.00, valorRecebido: 350.00 }
+            ]}
+        ];
+        
+        // Variável principal de dados (será carregada ou usará o fallback)
+        let dataProfissionais = []; 
+
+        // Variável de controle de estado de edição
+        let isEditMode = false;
+        let currentProfessionalId = null;
+
+        // --- Funções de Persistência (NOVAS) ---
+        
+        function saveDataToGoogleSheets() {
+            // Filtra e simplifica os dados para enviar, garantindo que o Apps Script receba dados estruturados
+            const dataToSend = dataProfissionais.map(p => {
+                // Certifica que o cálculo do impacto está correto antes de enviar
+                const impacto = calcularImpacto(p); 
+                
+                // Mapeia os campos na ordem e formato esperado pelo Apps Script (assumindo que o Apps Script espera os campos com impacto calculado)
+                return {
+                    id: p.id,
+                    nome: p.nome,
+                    especialidade: p.especialidade,
+                    bairro: p.bairro,
+                    whatsapp: p.whatsapp,
+                    chavePix: p.chavePix,
+                    assinaturaTermo: p.assinaturaTermo,
+                    verificacaoAntecedente: p.verificacaoAntecedente,
+                    entregaCrachaVirtual: p.entregaCrachaVirtual,
+                    // Usa o impacto calculado para determinar o status, que é mais preciso
+                    realizacao1Servico: impacto.servicosRealizados > 0 ? "sim" : "não", 
+                    entregaCamiseta: p.entregaCamiseta,
+                    recebimento1Pagamento: impacto.rendaRecebida > 0 ? "sim" : "não", 
+                    observacoes: p.observacoes,
+                    servicosRealizados: impacto.servicosRealizados,
+                    rendaRecebidaTotal: impacto.rendaRecebida.toFixed(2), // Formata para 2 casas
+                    linkWhatsapp: `https://wa.me/${p.whatsapp.replace(/\D/g, '')}` // Link para WhatsApp
+                };
+            });
+
+            fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'cors',
+                cache: 'no-cache',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8', // Apps Script espera text/plain
+                },
+                // Converte o objeto de dados para string JSON para o Apps Script
+                body: JSON.stringify(dataToSend) 
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'SUCCESS') {
+                    console.log("Dados sincronizados com Google Sheets com sucesso!");
+                } else {
+                    console.error("Erro ao sincronizar com Google Sheets:", data.message);
+                }
+            })
+            .catch(error => {
+                console.error("Erro de rede ao salvar no Google Sheets:", error);
+            });
+        }
+        
+        function saveDataToLocalStorage() {
+            // 1. Salva no seu PC (via localStorage)
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataProfissionais));
+            
+            // 2. Salva no Google Sheets (via Apps Script)
+            saveDataToGoogleSheets();
+        }
+
+        function loadDataFromLocalStorage() {
+            const storedData = localStorage.getItem(STORAGE_KEY);
+            if (storedData) {
+                // Se houver dados salvos, use-os
+                dataProfissionais = JSON.parse(storedData);
+            } else {
+                // Se não houver dados salvos (primeira execução), use os dados iniciais e salve-os
+                dataProfissionais = INITIAL_DATA;
+                saveDataToLocalStorage();
+            }
+        }
+        
+        // --- Funções Auxiliares (Melhoradas) ---
+
+        function calcularImpacto(profissional) {
+            let totalServicos = 0;
+            let rendaRecebida = 0;
+            let primeiroServicoFeito = false;
+            let primeiroPagamentoRecebido = false;
+
+            if (profissional.servicos && profissional.servicos.length > 0) {
+                totalServicos = profissional.servicos.length;
+                
+                profissional.servicos.forEach(servico => {
+                    if (servico.dataPagamento && servico.valorRecebido > 0) {
+                        rendaRecebida += servico.valorRecebido;
+                        primeiroPagamentoRecebido = true;
+                    }
+                    if (servico.dataServico) {
+                        primeiroServicoFeito = true;
+                    }
+                });
+            }
+
+            // Atualiza o status do profissional com base no cálculo
+            // Isso garante que o status esteja correto mesmo após o carregamento do storage
+            profissional.realizacao1Servico = primeiroServicoFeito ? "sim" : "não";
+            profissional.recebimento1Pagamento = primeiroPagamentoRecebido ? "sim" : "não";
+
+            return { servicosRealizados: totalServicos, rendaRecebida: rendaRecebida };
+        }
+
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+        }
+
+        function createStatusBadge(status) {
+            const className = status === 'sim' ? 'badge-sim' : 'badge-nao';
+            const icon = status === 'sim' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>';
+            return `<span class="status-badge ${className}">${icon} ${status.toUpperCase()}</span>`;
+        }
+        
+        // --- Função para calcular e exibir estatísticas globais (Mantida/Corrigida) ---
+        function renderGlobalStats() {
+            let totalServicos = 0;
+            let totalRenda = 0;
+            const bairros = new Set();
+            const totalProfissionais = dataProfissionais.length; // Contagem direta
+
+            dataProfissionais.forEach(profissional => {
+                const impacto = calcularImpacto(profissional);
+                totalServicos += impacto.servicosRealizados;
+                totalRenda += impacto.rendaRecebida;
+                bairros.add(profissional.bairro);
+            });
+
+            document.getElementById('totalProfissionaisGlobal').textContent = totalProfissionais;
+            document.getElementById('totalServicosGlobal').textContent = totalServicos;
+            document.getElementById('totalRendaGlobal').textContent = formatarMoeda(totalRenda);
+            document.getElementById('totalBairrosGlobal').textContent = bairros.size;
+        }
+
+        // --- Funções de Renderização da Tabela Principal e Filtros (Mantidas) ---
+
+        function renderTable(data = dataProfissionais) {
+            const tbody = document.getElementById('profissionaisTableBody');
+            tbody.innerHTML = ''; 
+
+            data.forEach(profissional => {
+                const impacto = calcularImpacto(profissional); 
+                const row = tbody.insertRow();
+                
+                row.insertCell().textContent = profissional.nome;
+                row.insertCell().textContent = profissional.especialidade;
+                
+                const servicosCell = row.insertCell();
+                servicosCell.setAttribute('data-label', 'Serviços Realizados');
+                servicosCell.textContent = impacto.servicosRealizados;
+
+                const rendaCell = row.insertCell();
+                rendaCell.setAttribute('data-label', 'Renda Recebida (R$)');
+                rendaCell.textContent = formatarMoeda(impacto.rendaRecebida);
+
+                const statusCell = row.insertCell();
+                statusCell.setAttribute('data-label', 'Status (Termo)');
+                statusCell.innerHTML = createStatusBadge(profissional.assinaturaTermo);
+
+                const actionsCell = row.insertCell();
+                actionsCell.setAttribute('data-label', 'Ações');
+                actionsCell.innerHTML = `<button class="btn btn-details" onclick="openDetailsModal(${profissional.id})"><i class="fas fa-eye"></i> Ver Detalhes</button>`;
+            });
+            
+            if (data.length === 0) {
+                 const row = tbody.insertRow();
+                 const cell = row.insertCell(0);
+                 cell.colSpan = 6;
+                 cell.style.textAlign = 'center';
+                 cell.style.padding = '20px';
+                 cell.textContent = 'Nenhum profissional encontrado com os filtros selecionados.';
+            }
+            
+            renderGlobalStats(); 
+        }
+        
+        function fillFilters() {
+            const especialidades = [...new Set(dataProfissionais.map(p => p.especialidade))];
+            const bairros = [...new Set(dataProfissionais.map(p => p.bairro))];
+            
+            const fillSelect = (selectId, options) => {
+                const select = document.getElementById(selectId);
+                if (!select) return;
+                const currentValue = select.value;
+                select.innerHTML = selectId.startsWith('filter') ? '<option value="">Todos</option>' : '';
+                options.forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.textContent = opt;
+                    select.appendChild(option);
+                });
+                if (currentValue && options.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+            };
+            
+            fillSelect('filterEspecialidade', especialidades);
+            fillSelect('filterBairro', bairros);
+        }
+        
+        function filterTable() {
+            const especialidade = document.getElementById('filterEspecialidade').value;
+            const bairro = document.getElementById('filterBairro').value;
+            const termo = document.getElementById('filterTermo').value;
+            const nomeSearch = document.getElementById('searchNome').value.toLowerCase();
+
+            const filteredData = dataProfissionais.filter(profissional => {
+                const matchEspecialidade = !especialidade || profissional.especialidade === especialidade;
+                const matchBairro = !bairro || profissional.bairro === bairro;
+                const matchTermo = !termo || profissional.assinaturaTermo === termo;
+                const matchNome = !nomeSearch || profissional.nome.toLowerCase().includes(nomeSearch);
+
+                return matchEspecialidade && matchBairro && matchTermo && matchNome;
+            });
+
+            renderTable(filteredData);
+        }
+
+        // --- Funções de Controle de Modal (Mantidas) ---
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            if (modalId === 'detailsModal' && isEditMode) {
+                toggleEditMode(false);
+            }
+        }
+        
+        // --- Lógica de Edição e Detalhes do Profissional (Mantidas) ---
+        
+        const YES_NO_OPTIONS = [{ value: 'sim', label: 'Sim' }, { value: 'não', label: 'Não' }];
+
+        function createDetailItem(label, key, value, type = 'text', options = []) {
+            let content;
+            if (isEditMode) {
+                if (type === 'select') {
+                    content = `<select id="edit_${key}" name="${key}">`;
+                    options.forEach(opt => {
+                        content += `<option value="${opt.value}" ${opt.value === value ? 'selected' : ''}>${opt.label}</option>`;
+                    });
+                    content += '</select>';
+                } else if (type === 'textarea') {
+                    content = `<textarea id="edit_${key}" name="${key}">${value || ''}</textarea>`;
+                } else {
+                    content = `<input type="${type}" id="edit_${key}" name="${key}" value="${value || ''}">`;
+                }
+            } else {
+                if (key === 'observacoes') {
+                     content = value || 'Nenhuma observação.';
+                } else if (YES_NO_OPTIONS.some(o => o.value === value)) {
+                     content = createStatusBadge(value);
+                } else {
+                    content = value;
+                }
+            }
+
+            const className = isEditMode ? 'details-item editable' : 'details-item';
+            return `<div class="${className}"><strong>${label}:</strong> ${content}</div>`;
+        }
+
+        function openDetailsModal(profissionalId) {
+            const profissional = dataProfissionais.find(p => p.id === profissionalId);
+            if (!profissional) return;
+
+            currentProfessionalId = profissionalId;
+            document.getElementById('editProfId').value = profissionalId;
+            
+            toggleEditMode(false); 
+            
+            document.getElementById('modalTitleDetails').textContent = `Detalhes do Profissional: ${profissional.nome}`;
+            
+            renderDetailsGrid(profissional); 
+            renderServiceHistory(profissional); 
+
+            document.getElementById('detailsModal').style.display = 'block';
+        }
+
+        function renderDetailsGrid(profissional) {
+            const detailsGrid = document.getElementById('detailsGrid');
+            detailsGrid.innerHTML = `
+                ${createDetailItem('Nome', 'nome', profissional.nome, 'text')}
+                ${createDetailItem('Especialidade', 'especialidade', profissional.especialidade, 'text')}
+                ${createDetailItem('Bairro', 'bairro', profissional.bairro, 'text')}
+                ${createDetailItem('WhatsApp', 'whatsapp', profissional.whatsapp, 'text')}
+                ${createDetailItem('Chave PIX', 'chavePix', profissional.chavePix, 'text')}
+                ${createDetailItem('Assinatura do Termo', 'assinaturaTermo', profissional.assinaturaTermo, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Verificação de Antecedente', 'verificacaoAntecedente', profissional.verificacaoAntecedente, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Entrega Crachá Virtual', 'entregaCrachaVirtual', profissional.entregaCrachaVirtual, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Entrega de Camiseta', 'entregaCamiseta', profissional.entregaCamiseta, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Realização do 1º Serviço', 'realizacao1Servico', profissional.realizacao1Servico, 'select', YES_NO_OPTIONS)}
+                ${createDetailItem('Recebimento do 1º Pagamento', 'recebimento1Pagamento', profissional.recebimento1Pagamento, 'select', YES_NO_OPTIONS)}
+                <div style="grid-column: 1 / -1;">
+                    ${createDetailItem('Observações', 'observacoes', profissional.observacoes, 'textarea')}
+                </div>
+            `;
+        }
+
+        function renderServiceHistory(profissional) {
+            const serviceHistoryBody = document.getElementById('serviceHistoryBody');
+            serviceHistoryBody.innerHTML = '';
+            
+            if (profissional.servicos.length > 0) {
+                const servicosOrdenados = profissional.servicos.sort((a, b) => new Date(b.dataServico) - new Date(a.dataServico));
+
+                servicosOrdenados.forEach(servico => {
+                    const row = serviceHistoryBody.insertRow();
+                    row.insertCell().textContent = servico.dataServico ? new Date(servico.dataServico).toLocaleDateString('pt-BR') : 'N/A';
+                    row.insertCell().textContent = servico.dataPagamento ? new Date(servico.dataPagamento).toLocaleDateString('pt-BR') : 'Pendente';
+                    row.insertCell().textContent = formatarMoeda(servico.valorBruto || 0); 
+                    row.insertCell().textContent = formatarMoeda(servico.valorRecebido);
+                });
+            } else {
+                 const row = serviceHistoryBody.insertRow();
+                 const cell = row.insertCell(0);
+                 cell.colSpan = 4;
+                 cell.style.textAlign = 'center';
+                 cell.style.fontStyle = 'italic';
+                 cell.textContent = 'Nenhum serviço registrado para este profissional.';
+            }
+        }
+
+
+        function toggleEditMode(forceView) {
+            const profissional = dataProfissionais.find(p => p.id === currentProfessionalId);
+            if (!profissional) return;
+
+            isEditMode = forceView !== undefined ? !forceView : !isEditMode;
+
+            const editToggleBtn = document.getElementById('editToggleBtn');
+            const saveEditBtn = document.getElementById('saveEditBtn');
+            const deleteProfBtn = document.getElementById('deleteProfBtn'); 
+            
+            if (isEditMode) {
+                editToggleBtn.textContent = 'Cancelar Edição';
+                editToggleBtn.className = 'btn btn-danger';
+                saveEditBtn.style.display = 'inline-block';
+                deleteProfBtn.style.display = 'inline-block';
+            } else {
+                editToggleBtn.textContent = 'Modo Edição';
+                editToggleBtn.className = 'btn btn-warning';
+                saveEditBtn.style.display = 'none';
+                deleteProfBtn.style.display = 'none';
+            }
+            
+            renderDetailsGrid(profissional); 
+        }
+
+        // Submissão do Formulário de Edição
+        document.getElementById('editProfessionalForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const id = parseInt(formData.get('id'));
+            const profissionalIndex = dataProfissionais.findIndex(p => p.id === id);
+
+            if (profissionalIndex > -1) {
+                const updatedData = {};
+                for (let [key, value] of formData.entries()) {
+                    if (key !== 'id') {
+                        updatedData[key] = value;
+                    }
+                }
+                
+                dataProfissionais[profissionalIndex] = {
+                    ...dataProfissionais[profissionalIndex],
+                    ...updatedData
+                };
+
+                saveDataToLocalStorage(); // SALVA A EDIÇÃO (AGORA SINCRONIZA COM GOOGLE SHEETS)
+                alert('Dados do profissional atualizados com sucesso!');
+                toggleEditMode(false); 
+                renderTable(); 
+                fillFilters(); 
+                renderGlobalStats(); 
+            } else {
+                alert('Erro ao salvar: Profissional não encontrado.');
+            }
+        });
+        
+        // --- Lógica de Exclusão de Profissional (Corrigida para Salvar) ---
+
+        function deleteProfessional() {
+            if (!currentProfessionalId) return;
+
+            const profissional = dataProfissionais.find(p => p.id === currentProfessionalId);
+            if (!profissional) return;
+
+            const confirmation = confirm(`Tem certeza que deseja EXCLUIR o cadastro de ${profissional.nome} e todo o seu histórico de serviços? Esta ação é irreversível.`);
+            
+            if (confirmation) {
+                const profissionalIndex = dataProfissionais.findIndex(p => p.id === currentProfessionalId);
+                
+                if (profissionalIndex > -1) {
+                    dataProfissionais.splice(profissionalIndex, 1);
+                    
+                    saveDataToLocalStorage(); // SALVA A EXCLUSÃO (AGORA SINCRONIZA COM GOOGLE SHEETS)
+                    alert(`O cadastro de ${profissional.nome} foi excluído com sucesso.`);
+                    closeModal('detailsModal');
+                    renderTable(); 
+                    fillFilters(); 
+                    renderGlobalStats(); 
+                } else {
+                    alert('Erro ao excluir: Profissional não encontrado no índice.');
+                }
+            }
+        }
+
+        // --- Lógica de Cadastro de Novo Profissional (Corrigida para Salvar) ---
+
+        function openRegisterProfessionalModal() {
+            document.getElementById('newProfessionalForm').reset();
+            document.getElementById('registerProfessionalModal').style.display = 'block';
+        }
+
+        document.getElementById('newProfessionalForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            
+            // Lógica para determinar o próximo ID, baseada no maior ID existente
+            const maxId = dataProfissionais.length > 0 ? Math.max(...dataProfissionais.map(p => p.id)) : 0;
+            const newId = maxId + 1;
+
+            const novoProfissional = {
+                id: newId,
+                nome: formData.get('nome'),
+                especialidade: formData.get('especialidade'),
+                bairro: formData.get('bairro'),
+                whatsapp: formData.get('whatsapp'),
+                chavePix: formData.get('chavePix'),
+                assinaturaTermo: formData.get('assinaturaTermo'),
+                verificacaoAntecedente: formData.get('verificacaoAntecedente'),
+                entregaCrachaVirtual: 'não', 
+                realizacao1Servico: 'não',
+                entregaCamiseta: 'não',
+                recebimento1Pagamento: 'não',
+                observacoes: 'Novo cadastro. Pendente conclusão da jornada inicial.',
+                servicos: []
+            };
+
+            dataProfissionais.push(novoProfissional);
+
+            saveDataToLocalStorage(); // SALVA O NOVO CADASTRO (AGORA SINCRONIZA COM GOOGLE SHEETS)
+            alert(`Profissional ${novoProfissional.nome} cadastrado com sucesso!`);
+            closeModal('registerProfessionalModal');
+            renderTable();
+            fillFilters();
+            renderGlobalStats(); 
+        });
+
+        // --- Lógica de Registro de Novo Serviço (Corrigida para Salvar) ---
+
+        function openRegisterServiceModal() {
+            const selectProfissional = document.getElementById('serviceProfissional');
+            selectProfissional.innerHTML = '<option value="">Selecione...</option>';
+            
+            dataProfissionais.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = `${p.nome} - ${p.especialidade}`;
+                selectProfissional.appendChild(option);
+            });
+
+            document.getElementById('newServiceForm').reset();
+            document.getElementById('registerServiceModal').style.display = 'block';
+        }
+
+        document.getElementById('newServiceForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const profissionalId = parseInt(formData.get('id'));
+            
+            const novoServico = {
+                dataServico: formData.get('dataServico'),
+                dataPagamento: formData.get('dataPagamento'),
+                valorBruto: parseFloat(formData.get('valorBruto')) || 0,
+                valorRecebido: parseFloat(formData.get('valorRecebido'))
+            };
+
+            const profissional = dataProfissionais.find(p => p.id === profissionalId);
+
+            if (profissional) {
+                profissional.servicos.push(novoServico);
+                calcularImpacto(profissional); 
+                
+                saveDataToLocalStorage(); // SALVA O NOVO SERVIÇO (AGORA SINCRONIZA COM GOOGLE SHEETS)
+                renderTable();
+
+                alert(`Novo serviço registrado com sucesso para ${profissional.nome}!`);
+                closeModal('registerServiceModal');
+                renderGlobalStats(); 
+            } else {
+                alert('Erro: Profissional não encontrado.');
+            }
+        });
+
+
+        // Inicialização do Sistema (CORRIGIDA)
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromLocalStorage(); // 1. Carrega ou inicializa os dados
+            renderTable();             // 2. Renderiza a tabela com os dados persistidos
+            fillFilters();             // 3. Preenche os filtros
+            // renderGlobalStats() é chamado dentro de renderTable()
+        });
+
+        // Fechar modal ao clicar fora dele
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(event.target.id);
+            }
+        }
+    </script>
+</body>
+</html>
